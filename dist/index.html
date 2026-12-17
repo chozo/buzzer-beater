@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>バスケットボール ブザービーターを狙え</title>
+<meta name="description" content="78対80、残り10秒。ドリブルでマークを外し、ブザーのあとに逆転のスリーを沈めよう。">
+<meta name="theme-color" content="#060e20">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='orange'/%3E%3Cpath stroke='%23121a31' stroke-width='2.6' fill='none' d='M20 2V38M2 20H38M7 7Q20 20 7 33M33 7Q20 20 33 33'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="バスケットボール ブザービーターを狙え">
+<meta property="og:description" content="残り10秒、2点差。ディフェンスをかわし、ブザーぎりぎりの一投で逆転を狙う3Dバスケゲーム。">
+<meta property="og:url" content="https://game.chozo.net/buzzer-beater/">
+<meta property="og:image" content="https://game.chozo.net/buzzer-beater/ogp.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="赤いユニフォームの14番がジャンプシュートを放つ。バスケットボール ブザービーターを狙え。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="バスケットボール ブザービーターを狙え">
+<meta name="twitter:description" content="残り10秒、2点差。ブザーぎりぎりの一投で逆転を狙え。">
+<meta name="twitter:image" content="https://game.chozo.net/buzzer-beater/ogp.jpg">
+<meta name="twitter:image:alt" content="赤いユニフォームの14番がジャンプシュートを放つ。">
+</head>
+<body>
+<main id="game" data-scene="title">
+ <canvas id="court" aria-label="3Dバスケットコート"></canvas>
+ <canvas id="glow" aria-hidden="true"></canvas>
+ <div id="shade"></div>
+ <div id="board">
+  <div class="team us"><span>自分</span><strong id="home">78</strong></div>
+  <div id="clock"><small>4Q</small><strong id="time">10.0</strong></div>
+  <div class="team them"><strong id="away">80</strong><span>相手</span></div>
+ </div>
+ <div id="tools">
+  <button id="pause" aria-label="一時停止" hidden><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg></button>
+  <button id="sound" aria-label="音を消す"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id="waves" d="M16 9Q19 12 16 15 M19 5Q25 12 19 19"/><path id="cross" d="M16 9L22 15M22 9L16 15"/></svg></button>
+ </div>
+ <section id="intro">
+  <div class="title">
+   <div class="eyebrow"><i></i> LAST POSSESSION <i></i></div>
+   <h1 aria-label="バスケットボール ブザービーターを狙え"><span>バスケットボール</span> <strong>ブザービーター</strong><em>を狙え</em></h1>
+   <p>残り10秒、<br>ブザービーターで試合を決めろ！</p>
+  </div>
+  <div class="buttons">
+   <button class="primary" id="start">試合開始 <svg viewBox="0 0 24 24"><path d="M5 4L13 12L5 20 M12 4L20 12L12 20"/></svg></button>
+   <button class="plain" id="guide">遊び方</button>
+  </div>
+ </section>
+ <div id="hint" hidden></div>
+ <section id="play" hidden>
+  <div id="danger"></div>
+  <div id="stat">
+   <div><strong id="points">3P</strong><span id="zone">ロング</span></div>
+   <div><span>成功率</span><b id="odds">5%</b></div>
+   <div id="mark">フリー</div>
+  </div>
+  <button id="shoot" aria-label="シュート">
+   <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><path d="M22 3V41 M3 22H41 M9 9Q23 22 9 35 M35 9Q21 22 35 35"/></svg>
+   <strong>シュート</strong><kbd>SPACE</kbd>
+  </button>
+ </section>
+ <div id="stick" hidden><i></i></div>
+ <div id="caption" hidden role="status"></div>
+ <div id="replayTag" hidden><b>リプレイ</b><span>0.30×</span></div>
+ <button id="skipReplay" hidden>スキップ</button>
+ <div id="modal" hidden>
+  <section id="sheet">
+   <div class="eyebrow" id="tag">LAST POSSESSION</div>
+   <h2 id="heading">遊び方</h2>
+   <div id="tips">
+    <p><b>ドリブル</b>　コートをスワイプ。指を置いたまま動かすと切り返せる。PCは矢印キーかWASD。</p>
+    <p><b>シュート</b>　右下のボタンかスペースで即リリース。赤い「ブロック圏」では必ず止められる。</p>
+    <p><b>逆転の条件</b>　0秒より前に放ち、0秒以降に決めよう。3Pなら勝ち、2Pなら同点。早く入ると相手が必ず3Pを返す。</p>
+    <p><b>狙い目</b>　白線を踏むと2P。線のすぐ外の3Pと2Pはフリーなら必ず入る。遠いほど成功率が下がる。</p>
+   </div>
+   <div id="summary" hidden><div id="final"></div><p id="why"></p><small id="detail"></small></div>
+   <div class="buttons">
+    <button class="primary" id="go">試合開始</button>
+    <button class="plain" id="back">タイトルへ</button>
+   </div>
+  </section>
+ </div>
+</main>
+<script type="module" src="./game.mjs"></script>
+</body>
+</html>
