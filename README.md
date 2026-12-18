@@ -23,6 +23,7 @@ public/                 公開フォルダの直下に置くファイルの原�
 tests/                  自動テスト
 tools/build-dist.mjs    公開用ファイルの生成
 tools/serve.mjs         開発用サーバー
+wrangler.jsonc          Cloudflare Workers の公開設定
 dist/                   ビルドの出力先（Git管理外。直接編集しない）
 ```
 
@@ -30,7 +31,18 @@ dist/                   ビルドの出力先（Git管理外。直接編集し�
 
 ## ファビコンとOGP画像
 
-`public/favicon.svg` はバスケットボールのアイコン、`public/ogp.png` はスコア78対80・残り1秒を載せた画像です。`index.html` のOGPタグは、公開先として指定された `https://game.chozo.net/buzzer-beater/` の `ogp.png` を参照します。GitHubへの登録だけではこのURLには配信されません。
+`public/favicon.svg` はバスケットボールのアイコン、`public/ogp.png` はスコア78対80・残り1秒を載せた画像です。`index.html` のOGPタグは、公開URL `https://game.chozo.net/buzzer-beater/` の `ogp.png` を参照します。
+
+## 公開（Cloudflare Workers）
+
+公開URLは <https://game.chozo.net/buzzer-beater/> です。Worker 名は `buzzer-beater` で、`game.chozo.net/buzzer-beater` と `game.chozo.net/buzzer-beater/*` のルートだけを受け持ちます（workers.dev は使いません）。GitHub への push では配信されません。
+
+```sh
+npm install
+npm run deploy
+```
+
+`npm run deploy` は `dist/` を作り直してから公開します。2026-12-19 に初めて公開し、公開URLの全ファイルがビルドと一致すること、開始・シュート・結果・再試合が動くことをPCのChromeで確認しました。
 
 ## 操作と読み合い
 
@@ -85,3 +97,9 @@ npm test
 手動での再現例：開始後に上を約1.6秒押して離します。残り2.6秒で右に振り、残り1.6秒で左に切り返して押し続け、残り1.0秒ごろに白線のすぐ外でマークが外れていれば即シュート。左右反転でも狙えます。早い時間に同じ動きで決めると、相手の反撃演出を確認できます。
 
 Chromeでタイトル・操作・逆転・停止を確認しています。スマホサイズの確認や自動テストは実機テストではありません。公開先を変えるときは iPhone Safari / Android Chrome の実機で二本指同時操作、回転、音声、スクロール抑止、描画速度を確認してください。
+
+## ライセンス
+
+[MIT License](./LICENSE)（Copyright (c) 2026 chozo）です。改変・再配布・商用利用ができます。利用するときは、著作権表示とライセンス文を残してください。
+
+「バスケットボール ブザービーターを狙え」「chozo」の名前やロゴを、作者が関わっているように見える形で使わないでください。
