@@ -23,6 +23,7 @@ public/                 公開フォルダの直下に置くファイルの原�
 tests/                  自動テスト
 tools/build-dist.mjs    公開用ファイルの生成
 tools/serve.mjs         開発用サーバー
+tools/promo/            告知動画の台本・見た目・曲・撮影
 wrangler.jsonc          Cloudflare Workers の公開設定
 dist/                   ビルドの出力先（Git管理外。直接編集しない）
 ```
@@ -43,6 +44,20 @@ npm run deploy
 ```
 
 `npm run deploy` は `dist/` を作り直してから公開します。2026-12-19 に初めて公開し、公開URLの全ファイルがビルドと一致すること、開始・シュート・結果・再試合が動くことをPCのChromeで確認しました。
+
+## 告知動画
+
+縦型（1080×1920、30fps、約29秒）の告知動画を、実際のゲーム画面を1コマずつ撮って作ります。初回だけ `npm install` が必要で、インストール済みの Google Chrome を使います。
+
+```sh
+npm run promo                                  # 全コマを撮って書き出す
+PROMO_EVERY=15 npm run promo                   # 15コマおきの一覧だけ作る（構成の確認用）
+PROMO_ENCODE_ONLY=1 node tools/promo/record.mjs  # 撮り直さずに音と書き出しだけやり直す
+```
+
+出力先はリポジトリの外の `../video/` です（`buzzer-beater-promo.mp4`、表紙の `-cover.jpg`、確認用の `-sheet.jpg`）。台本は `scenario.js`、見た目は `promo.css`、曲は `make-bgm.mjs` にあります。曲の山場は `cues.mjs` の時刻に合わせているので、台本を変えて撮影時に「ずれています」と出たら、表示された秒数に直して撮り直します。曲と歓声は一から合成していて、外部の音源は使っていません。
+
+撮影では `?promo=1` を付けて開いたときだけ使える `window.__game`（`src/game.mjs` の末尾）でゲームを進めます。通常のプレイには影響しません。
 
 ## 操作と読み合い
 

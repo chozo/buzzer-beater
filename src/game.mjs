@@ -9,6 +9,9 @@ const renderer=attachRenderer(court),g=new Game(),keys=new Set()
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let endingTime=0,replayTime=0,replay=null
 let audio,muted=false,help=false,r,stick=null,flick=null,w,h,last=performance.now(),drawn=0,pose=null
+// 告知動画の撮影用（?promo=1 のときだけ使う）。manual の間は step() が渡す時刻だけで進む。
+let manual=false,virtual=0,capture=false,outbox=[],tones=[]
+const clock=()=>manual?virtual:performance.now()
 try{muted=localStorage.getItem('buzz-sound')==='off'}catch{}
 function resize(){
  w=court.clientWidth;h=court.clientHeight
@@ -20,18 +23,23 @@ function resize(){
 resize()
 addEventListener('resize',resize)
 function unlock(){
- if(muted)return
+ if(muted||capture)return
  try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}
 }
-function tone(freq,end,len,volume=.084,wait=0,type='sine'){
- if(muted||!audio)return
- const osc=audio.createOscillator(),v=audio.createGain(),start=audio.currentTime+wait
+function renderTone(ctx,start,freq,end,len,volume,type){
+ const osc=ctx.createOscillator(),v=ctx.createGain()
  osc.type=type;osc.frequency.setValueAtTime(freq,start);osc.frequency.exponentialRampToValueAtTime(end,start+len)
  v.gain.setValueAtTime(.0001,start);v.gain.exponentialRampToValueAtTime(volume,start+.007)
  v.gain.exponentialRampToValueAtTime(.0001,start+len)
- osc.connect(v);v.connect(audio.destination);osc.start(start);osc.stop(start+len+.014)
+ osc.connect(v);v.connect(ctx.destination);osc.start(start);osc.stop(start+len+.014)
+}
+function tone(freq,end,len,volume=.084,wait=0,type='sine'){
+ if(capture){tones.push({name:'tone',args:[wait,freq,end,len,volume,type]});return}
+ if(muted||!audio)return
+ renderTone(audio,audio.currentTime+wait,freq,end,len,volume,type)
 }
 function event(name){
+ if(capture)outbox.push({type:name})
  if(name==='bounce'){tone(151,56,.132,.142);tone(459,110,.042,.058)}
  if(name==='horn')for(const n of [172,181])tone(n,n,.82,.087,0,'sawtooth')
  if(name==='inbound')tone(250,490,.14,.06)
@@ -89,9 +97,9 @@ function change(allowReplay=false){
  }
  drawn=0
 }
-function start(){resetInput();help=false;unlock();g.start();last=performance.now();change();hud();tone(870,1354,.167)}
+function start(){resetInput();help=false;unlock();g.start();last=clock();change();hud();tone(870,1354,.167)}
 function menu(){resetInput();help=false;g.start();g.phase='title';change();hud()}
-function pause(){resetInput();g.pause();last=performance.now();change()}
+function pause(){resetInput();g.pause();last=clock();change()}
 function celebrate(){
  if(!replay)return
  event('win');change();hud()
@@ -103,6 +111,7 @@ $('go').onclick=()=>g.phase==='pause'?pause():start()
 $('back').onclick=menu
 $('pause').onclick=pause
 function sleep(){
+ if(manual)return
  if(['play','flight','counter'].includes(g.phase))pause()
  else resetInput()
 }
@@ -111,23 +120,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sleep()})
 function fire(){
  if(g.phase!=='play')return
  // Synchronize the release with real input time, not the previous frame.
- update(performance.now())
+ update(clock())
  if(!g.shoot())return
  resetInput();unlock();change();hud()
  for(const e of g.events.splice(0))event(e)
 }
 $('shoot').onpointerdown=e=>{if(e.button===0){e.preventDefault();fire()}}
 $('shoot').onclick=e=>{if(e.detail===0)fire()}
-court.onpointerdown=e=>{
- if(stick||g.phase!=='play'||e.button!==0)return
- update(performance.now());if(g.phase!=='play')return
- stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dz:0,when:g.time}
- flick=null;court.setPointerCapture(e.pointerId)
+function touchDown(x,y,id=0){
+ if(stick||g.phase!=='play')return false
+ update(clock());if(g.phase!=='play')return false
+ stick={id,x,y,dx:0,dz:0,when:g.time}
+ flick=null;return true
 }
-court.onpointermove=e=>{
+function touchMove(x,y,id=0){
  const a=stick
- if(!a||e.pointerId!==a.id||g.phase!=='play')return
- const dx=e.clientX-a.x,dy=e.clientY-a.y,d=Math.hypot(dx,dy),dir=axes(dx,dy)
+ if(!a||id!==a.id||g.phase!=='play')return
+ const dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy),dir=axes(dx,dy)
  a.dx=dir.x;a.dz=dir.z
  // A floating origin avoids a long dead trip when crossing over.
  if(d>47){a.x+=dx*(1-47/d);a.y+=dy*(1-47/d)}
@@ -136,14 +145,19 @@ court.onpointermove=e=>{
  el.style.left=a.x+'px';el.style.top=a.y+'px'
  el.firstElementChild.style.transform='translate('+a.dx*29+'px,'+a.dz*29+'px)'
 }
-function release(e){
- if(!stick||e.pointerId!==stick.id)return
+function touchUp(id=0,type='pointerup'){
+ if(!stick||id!==stick.id)return
  const a=stick
- update(performance.now())
- if(g.phase==='play'&&e.type==='pointerup'&&Math.hypot(a.dx,a.dz)>.49&&g.time-a.when<.17)
+ update(clock())
+ if(g.phase==='play'&&type==='pointerup'&&Math.hypot(a.dx,a.dz)>.49&&g.time-a.when<.17)
   flick={dx:a.dx,dz:a.dz,until:a.when+.235}
  stick=null;show('stick',false)
 }
+court.onpointerdown=e=>{
+ if(e.button===0&&touchDown(e.clientX,e.clientY,e.pointerId))court.setPointerCapture(e.pointerId)
+}
+court.onpointermove=e=>touchMove(e.clientX,e.clientY,e.pointerId)
+const release=e=>touchUp(e.pointerId,e.type)
 court.onpointerup=court.onpointercancel=court.onlostpointercapture=release
 const codes=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'])
 addEventListener('keydown',e=>{
@@ -231,14 +245,31 @@ function effects(s){
   ctx.strokeRect(0,0,w,h)
  }
 }
-function frame(t){
+function paint(t){
  update(t)
  const live=['play','flight','counter'].includes(g.phase)
  const ending=g.phase==='result'
  if(!drawn||live||replay||ending&&!reduce&&t-drawn>=30||g.phase==='title'&&!reduce&&!help&&t-drawn>38){
-  const clock=ending?(reduce?2.65:endingTime):reduce?0:t*.001
-  pose=scene(r,replay?.view??g,clock);effects(pose);drawn=t
+  const at=ending?(reduce?2.65:endingTime):reduce?0:t*.001
+  pose=scene(r,replay?.view??g,at);effects(pose);drawn=t
  }
+}
+function frame(t){
+ if(!manual)paint(t)
  requestAnimationFrame(frame)
 }
 change();hud();requestAnimationFrame(frame)
+if(new URLSearchParams(globalThis.location?.search).has('promo'))window.__game={
+ manual(on){virtual=last=performance.now();manual=on},
+ step(dt){virtual+=dt*1000;drawn=0;paint(virtual)},
+ state(){
+  const {x,z}=g.player
+  return {phase:replay?'replay':g.phase,remaining:g.remaining,time:g.time,phaseTime:g.phaseTime,
+   replayTime,kind:g.result?.kind??null,zone:g.zone,shot:g.shot,player:{x,z},
+   defenders:g.defenders.map(({x,z})=>({x,z}))}
+ },
+ start,menu,shoot:fire,skipReplay:celebrate,touchDown,touchMove,touchUp:()=>touchUp(),
+ drainEvents:()=>outbox.splice(0),
+ audio:{capture(on){capture=on},drain:()=>tones.splice(0),
+  render:(ctx,_name,[wait,...rest],when)=>renderTone(ctx,when+wait,...rest)}
+}
