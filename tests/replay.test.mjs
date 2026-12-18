@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Game,LIMIT} from '../dist/logic.mjs'
-import {path} from '../dist/scene.mjs'
-import {REPLAY_RATE,replayFrame} from '../dist/replay.mjs'
+import {Game,LIMIT} from '../src/logic.mjs'
+import {path} from '../src/scene.mjs'
+import {REPLAY_RATE,replayFrame} from '../src/replay.mjs'
 
 function result(z,relative){
  const g=new Game(()=>{throw new Error('should not roll a guaranteed shot')})

@@ -173,17 +173,9 @@ function hud(){
  const left=Math.ceil(g.remaining*10-1e-9)/10
  text('time',Math.max(0,left).toFixed(1));toggle('clock','last',g.remaining<=2)
  if(g.phase==='play'){
-  const q=g.zone,covered=q.blocker>=0,near=q.near>=0,hot=g.remaining<=q.flight+1e-11
-  text('points',q.points+'P')
-  text('zone',q.points===2?(q.gap>-.34?'ライン上':'内側'):q.chance===1?'確実圏':'ロング')
-  text('odds',covered?'0%':Math.round(q.chance*100)+'%')
-  text('mark',covered?'ブロック圏':near?'接近中':'フリー')
-  toggle('stat','ideal',q.points===3&&q.chance===1);toggle('stat','block',covered);toggle('stat','close',near&&!covered)
-  toggle('play','block',covered);toggle('play','hot',hot&&!covered);toggle('hint','hot',hot&&!covered)
+  const covered=g.zone.blocker>=0
   const intro=w<660?'スワイプでドリブル':'ドラッグ・矢印キーでドリブル'
-  const timing='残り '+(Math.floor(q.flight*10)/10).toFixed(1)+' 秒から狙え'
-  text('hint',hot?(covered?'横にかわしてシュート！':q.points===3?'今だ！ 逆転の3P':'今なら同点の2P'):
-   g.time<1.85?intro:g.time<3.95&&covered?'切り返してマークを外せ':timing)
+  text('hint',g.time<1.85?intro:g.time<3.95&&covered?'切り返してマークを外せ':'')
  }
  if(g.phase==='flight'){
   const s=g.shot,t=g.phaseTime
@@ -232,12 +224,6 @@ function effects(s){
   paint.addColorStop(.28,red?'#ff18252b':'#489eff31')
   paint.addColorStop(1,'#357cff00')
   ctx.fillStyle=paint;ctx.fillRect(u-a,v-a,a*2,a*2)
- }
- for(const item of s.markers){
-  const [x,y]=r.project(item.x,item.y,item.z).map(n=>n/k)
-  const size=clamp(w*.023,11,18)
-  ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.fillStyle='#ff1733'
-  ctx.beginPath();ctx.moveTo(x-size,y-size);ctx.lineTo(x,y+size*.07);ctx.lineTo(x+size,y-size);ctx.lineTo(x,y-size*.69);ctx.closePath();ctx.fill();ctx.stroke()
  }
  if(s.confetti)confetti(ctx,reduce?2.65:endingTime,w,h)
  if(s.phase!=='result'&&(s.zero||s.cheer>0)){

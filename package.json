@@ -1,0 +1,10 @@
+{
+  "name": "buzzer-beater",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tools/build-dist.mjs"
+  }
+}

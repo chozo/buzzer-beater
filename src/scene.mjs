@@ -104,7 +104,7 @@ export function scene(r,g,clock=0){
  const w=r.width,h=r.height
  if(g.phase==='result'){
   const {cast,cam,win}=finale(g.result.kind,clock,w,h)
-  const s={r,g,age:g.age,t:g.age+clock,cam,far:false,zero:false,lamps:[],markers:[],
+  const s={r,g,age:g.age,t:g.age+clock,cam,far:false,zero:false,lamps:[],
     phase:'result',cheer:win?1:0,cast,confetti:win}
   r.begin();r.camera(cam);court(s)
   for(const actor of cast){
@@ -121,16 +121,15 @@ export function scene(r,g,clock=0){
  const age=home?clock:g.age
  const b=path(g,phase,t),cam=lens(w,h,g,phase,t,b)
  const cheer=counter?t-COUNTER_HIT:phase==='flight'&&g.shot.scored?t-g.shot.flight:0
- const s={r,g,age,t:age,far:counter,cam,zero:g.horn,lamps:[],cheer,phase,markers:[],b}
+ const s={r,g,age,t:age,far:counter,cam,zero:g.horn,lamps:[],cheer,phase,b}
  r.begin();r.camera(cam)
  court(s)
  const shoot=phase==='flight',q=g.shot||g.zone
  if(!counter&&!home){
-  const color=q.blocker>=0?0xff2c49:q.points===3&&q.chance===1?0x2bffde:q.points===3?0xffd344:0xeeefff
   shadow(r,p.x,p.z,0)
-  circle(r,p.x,.04,p.z,.612,.056,color)
+  circle(r,p.x,.04,p.z,.612,.056,0xffffff)
   circle(r,p.x,.041,p.z,.643,.023,0x102339)
-  circle(r,p.x,.038,p.z,.16,.036,color,0,Math.PI*2,19)
+  circle(r,p.x,.038,p.z,.16,.036,0xffffff,0,Math.PI*2,19)
   const aim=shoot?1-ease((t-.42)/.39):0,jump=shoot?.334*Math.sin(Math.PI*pct((t+.024)/.54)):0
   athlete(r,{...p,speed:shoot?0:p.speed},{role:0,yaw:Math.atan2(-p.x,-p.z),t:age,aim,jump,
     dribble:b.y,hand:g.hand})
@@ -138,10 +137,6 @@ export function scene(r,g,clock=0){
    const a=g.defenders[i],block=i===q.blocker
    const up=shoot&&block?Math.sin(Math.PI*pct(t/.45)):0
    shadow(r,a.x,a.z,up)
-   if(block||q.near===i){
-    circle(r,a.x,.043,a.z,.594,.057,block?0xff2947:0xffb119)
-    if(block&&!shoot)s.markers.push({x:a.x,y:2.2,z:a.z})
-   }
    athlete(r,{...a,speed:shoot?0:a.speed},{role:i+1,yaw:Math.atan2(p.x-a.x,p.z-a.z),t:age,
     guard:block?.91:.23,aim:up>0?Math.min(1,up*2):0,jump:up*.564})
   }

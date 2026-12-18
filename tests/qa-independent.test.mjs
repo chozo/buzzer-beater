@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Game, ARC, FOOT, BAND, CORNER, LIMIT, INBOUND_PASS, INBOUND_CATCH, COUNTER_RELEASE, COUNTER_HIT, measure, resolve, axes, heading, screenVector} from '../dist/logic.mjs'
+import {Game, ARC, FOOT, BAND, CORNER, LIMIT, INBOUND_PASS, INBOUND_CATCH, COUNTER_RELEASE, COUNTER_HIT, measure, resolve, axes, heading, screenVector} from '../src/logic.mjs'
 
 test('the court line and clean-shot promise agree in arc and corner cases',()=>{
  const f=(z)=>measure({x:0,z})

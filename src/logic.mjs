@@ -26,14 +26,13 @@ export function measure(p,defenders=[]){
  const excess=Math.max(0,gap-BAND)
  const chance=excess<1e-9?1:Math.min(.99,Math.max(.01,Math.round(100*Math.exp(-.69*excess))/100))
  const flight=Math.round((.55+.078*distance)*1000)/1000
- let blocker=-1,near=-1,closest=Infinity,threat=Infinity
+ let blocker=-1,closest=Infinity
  const dx=-p.x/(distance||1),dz=-p.z/(distance||1)
  defenders.forEach((d,index)=>{
   const ax=d.x-p.x,az=d.z-p.z,along=ax*dx+az*dz,side=Math.abs(ax*dz-az*dx),r=Math.hypot(ax,az)
   if(along>-.05&&r<=1.6&&side<=.844&&r<closest){blocker=index;closest=r}
-  if(along>-.23&&r<=2.32&&side<1.34&&r<threat){near=index;threat=r}
  })
- return {points,chance,distance,gap,flight,blocker,near}
+ return {points,chance,distance,gap,flight,blocker}
 }
 export function resolve(s){
  if(!(s.remaining>0))return 'late'

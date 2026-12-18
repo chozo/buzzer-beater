@@ -6,23 +6,24 @@
 <title>バスケットボール ブザービーターを狙え</title>
 <meta name="description" content="78対80、残り10秒。ドリブルでマークを外し、ブザーのあとに逆転のスリーを沈めよう。">
 <meta name="theme-color" content="#060e20">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='orange'/%3E%3Cpath stroke='%23121a31' stroke-width='2.6' fill='none' d='M20 2V38M2 20H38M7 7Q20 20 7 33M33 7Q20 20 33 33'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./src/style.css">
 
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="バスケットボール ブザービーターを狙え">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="バスケットボール ブザービーターを狙え">
 <meta property="og:description" content="残り10秒、2点差。ディフェンスをかわし、ブザーぎりぎりの一投で逆転を狙う3Dバスケゲーム。">
 <meta property="og:url" content="https://game.chozo.net/buzzer-beater/">
-<meta property="og:image" content="https://game.chozo.net/buzzer-beater/ogp.jpg">
-<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image" content="https://game.chozo.net/buzzer-beater/ogp.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="赤いユニフォームの14番がジャンプシュートを放つ。バスケットボール ブザービーターを狙え。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="バスケットボール ブザービーターを狙え">
 <meta name="twitter:description" content="残り10秒、2点差。ブザーぎりぎりの一投で逆転を狙え。">
-<meta name="twitter:image" content="https://game.chozo.net/buzzer-beater/ogp.jpg">
+<meta name="twitter:image" content="https://game.chozo.net/buzzer-beater/ogp.png">
 <meta name="twitter:image:alt" content="赤いユニフォームの14番がジャンプシュートを放つ。">
 </head>
 <body>
@@ -52,12 +53,6 @@
  </section>
  <div id="hint" hidden></div>
  <section id="play" hidden>
-  <div id="danger"></div>
-  <div id="stat">
-   <div><strong id="points">3P</strong><span id="zone">ロング</span></div>
-   <div><span>成功率</span><b id="odds">5%</b></div>
-   <div id="mark">フリー</div>
-  </div>
   <button id="shoot" aria-label="シュート">
    <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><path d="M22 3V41 M3 22H41 M9 9Q23 22 9 35 M35 9Q21 22 35 35"/></svg>
    <strong>シュート</strong><kbd>SPACE</kbd>
@@ -73,7 +68,7 @@
    <h2 id="heading">遊び方</h2>
    <div id="tips">
     <p><b>ドリブル</b>　コートをスワイプ。指を置いたまま動かすと切り返せる。PCは矢印キーかWASD。</p>
-    <p><b>シュート</b>　右下のボタンかスペースで即リリース。赤い「ブロック圏」では必ず止められる。</p>
+    <p><b>シュート</b>　右下のボタンかスペースで即リリース。シュートコースに相手がいると必ず止められる。</p>
     <p><b>逆転の条件</b>　0秒より前に放ち、0秒以降に決めよう。3Pなら勝ち、2Pなら同点。早く入ると相手が必ず3Pを返す。</p>
     <p><b>狙い目</b>　白線を踏むと2P。線のすぐ外の3Pと2Pはフリーなら必ず入る。遠いほど成功率が下がる。</p>
    </div>
@@ -85,6 +80,6 @@
   </section>
  </div>
 </main>
-<script type="module" src="./game.mjs"></script>
+<script type="module" src="./src/game.mjs"></script>
 </body>
 </html>

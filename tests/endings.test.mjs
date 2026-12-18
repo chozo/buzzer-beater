@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Game,COUNTER_END} from '../dist/logic.mjs'
-import {projector} from '../dist/engine.mjs'
-import {scene} from '../dist/scene.mjs'
-import {finale,confetti} from '../dist/ending.mjs'
+import {Game,COUNTER_END} from '../src/logic.mjs'
+import {projector} from '../src/engine.mjs'
+import {scene} from '../src/scene.mjs'
+import {finale,confetti} from '../src/ending.mjs'
 
 const noop=()=>{}
 const renderer=(w,h)=>projector(w,h,{tri:noop,begin:noop,end:noop})

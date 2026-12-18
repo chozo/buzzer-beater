@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {Game, heading, LIMIT} from '../dist/logic.mjs'
+import {Game, heading, LIMIT} from '../src/logic.mjs'
 
 for(const reduced of [true,false])test('browser entry: touch, win, '+(reduced?'static ending':'automatic and skipped replay')+', retry',async()=>{
- const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8')
- const css=await readFile(new URL('../dist/style.css',import.meta.url),'utf8')
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8')
+ const css=await readFile(new URL('../src/style.css',import.meta.url),'utf8')
  assert.match(css,/#glow,[^{]*#play[^{]*\{pointer-events:none\}/)
  assert.match(css,/#shoot\{pointer-events:auto/)
  const ids=new Map(), listeners=new Map(), attrs=new Map(), noop=()=>{}
@@ -39,7 +39,7 @@ for(const reduced of [true,false])test('browser entry: touch, win, '+(reduced?'s
  Game.prototype.start=function(...args){game=this;return oldStart.apply(this,args)}
  try{
   for(const [k,v] of Object.entries(global))Object.defineProperty(globalThis,k,{value:v,writable:true,configurable:true})
-  await import('../dist/game.mjs?reduced='+reduced)
+  await import('../src/game.mjs?reduced='+reduced)
   const $=id=>ids.get(id),tick=()=>rAF(now+=1000/30)
   const touch=(id,x,y,type='pointerdown')=>({pointerId:id,clientX:x,clientY:y,pointerType:'touch',button:0,type,preventDefault:noop})
   assert.equal($('game').dataset.scene,'title');tick()
@@ -51,8 +51,9 @@ for(const reduced of [true,false])test('browser entry: touch, win, '+(reduced?'s
   // Let coverage form, then reproduce the clean left-side shot with actual
   // stage pointer events, not direct calls to the simulation's movement API.
   for(let i=0;i<221&&LIMIT-game.remaining<7.3;i++)tick()
-  assert.equal($('mark').textContent,'ブロック圏')
-  assert.equal($('odds').textContent,'0%')
+  assert.ok(game.zone.blocker>=0)
+  for(const id of ['stat','points','zone','odds','mark','danger'])assert.equal($(id),undefined,id+' is not shown')
+  assert.equal($('hint').textContent,'','shot timing is left to the player')
   const court=$('court'),goal=[-1.2,7.15],angle=.55
   court.onpointerdown(touch(12,155,290))
   assert.equal(court.capture,12)
@@ -60,8 +61,7 @@ for(const reduced of [true,false])test('browser entry: touch, win, '+(reduced?'s
   for(let i=0;i<120&&game.phase==='play';i++){
    const q=game.zone,left=game.remaining,t=LIMIT-left
    if(left>0&&left<q.flight-.04&&q.points===3&&q.chance===1&&q.blocker<0){
-    assert.match($('hint').textContent,/今だ/)
-    assert.equal($('odds').textContent,'100%')
+    assert.equal($('hint').textContent,'','no cue reveals the winning moment')
     $('shoot').onpointerdown(touch(13,258,408))
     assert.equal(game.phase,'flight')
     assert.equal($('stick').hidden,true)

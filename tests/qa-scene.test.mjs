@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {projector} from '../dist/engine.mjs'
-import {Game, FAR, COUNTER_FLIGHT, COUNTER_RELEASE, INBOUND_PASS, INBOUND_CATCH, screenVector} from '../dist/logic.mjs'
-import {scene,path,inbounder,thrower,counterBlock} from '../dist/scene.mjs'
+import {projector} from '../src/engine.mjs'
+import {Game, FAR, COUNTER_FLIGHT, COUNTER_RELEASE, INBOUND_PASS, INBOUND_CATCH, screenVector} from '../src/logic.mjs'
+import {scene,path,inbounder,thrower,counterBlock} from '../src/scene.mjs'
 
 const noop=()=>{}
 const renderer=(w,h)=>projector(w,h,{tri:noop,begin:noop,end:noop})

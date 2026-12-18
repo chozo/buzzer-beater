@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Game,screenVector} from '../dist/logic.mjs'
-import {projector,rasterizer,ROOT} from '../dist/engine.mjs'
+import {Game,screenVector} from '../src/logic.mjs'
+import {projector,rasterizer,ROOT} from '../src/engine.mjs'
 
 test('a short crossover in either direction opens a human-sized guaranteed 3P release window',()=>{
  for (const side of [-1,1]) for(const fps of [30,60,120]){
@@ -39,7 +39,7 @@ test('software projection shades the jersey smoothly, with a transparent contact
 })
 
 test('red number 14 wears a contrasting two-digit print; defenders wear white',async()=>{
- const {athlete}=await import('../dist/cast.mjs')
+ const {athlete}=await import('../src/cast.mjs')
  const game=new Game(()=>0)
  assert.equal(game.player.id,14)
  const parts=(a,role)=>{
@@ -60,7 +60,7 @@ test('red number 14 wears a contrasting two-digit print; defenders wear white',a
 })
 
 test('only the home kit uses the cropped hairstyle, angular jaw and almond-eye mesh',async()=>{
- const {athlete}=await import('../dist/cast.mjs')
+ const {athlete}=await import('../src/cast.mjs')
  const draw=role=>{
   const parts=[]
   athlete({shadow(){},solid(_m,shape,color,...dims){parts.push({shape,color,dims})}},
